@@ -11,7 +11,8 @@ GitHub Issue 기반 협업 워크플로우를 빠르게 적용할 수 있는 스
 3. [브랜치 구조](#브랜치-구조)
 4. [개발 흐름](#개발-흐름)
 5. [자동화](#자동화)
-6. [가이드](#가이드)
+6. [Claude Code 설정](#claude-code-설정)
+7. [가이드](#가이드)
 
 ---
 
@@ -21,20 +22,23 @@ GitHub Issue 기반 협업 워크플로우를 빠르게 적용할 수 있는 스
 .
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
-│   │   ├── config.yml          # 빈 이슈 생성 비활성화
-│   │   ├── FEATURE.md          # 기능 추가 이슈 템플릿
-│   │   ├── BUG.md              # 버그 수정 이슈 템플릿
-│   │   ├── REFACTOR.md         # 리팩토링 이슈 템플릿
-│   │   ├── SETUP.md            # 프로젝트 초기 세팅 이슈 템플릿
-│   │   └── HOTFIX.md           # 긴급 버그 수정 이슈 템플릿
+│   │   ├── config.yml                  # 빈 이슈 생성 비활성화
+│   │   ├── FEATURE.md                  # 기능 추가 이슈 템플릿
+│   │   ├── BUG.md                      # 버그 수정 이슈 템플릿
+│   │   ├── REFACTOR.md                 # 리팩토링 이슈 템플릿
+│   │   ├── SETUP.md                    # 프로젝트 초기 세팅 이슈 템플릿
+│   │   └── HOTFIX.md                   # 긴급 버그 수정 이슈 템플릿
 │   ├── workflows/
-│   │   └── create-branch-on-issue.yml  # Issue Assign 시 브랜치 자동 생성
-│   └── issue-branch.yml        # 브랜치 자동 생성 규칙
+│   │   ├── create-branch-on-issue.yml  # Issue Assign 시 브랜치 자동 생성
+│   │   ├── label-sync.yml              # 라벨 동기화
+│   │   ├── claude.yml                  # Claude Code (@claude 멘션 응답)
+│   │   └── claude-pr-review.yml        # Claude PR 자동 리뷰
+│   └── issue-branch.yml                # 브랜치 자동 생성 규칙
 └── docs/
     └── guides/
-        ├── COMMIT.md           # 커밋 메시지 작성 가이드
-        ├── GIT_WORKFLOW.md     # Git 워크플로우 가이드
-        └── CODE_REVIEW.md      # 코드 리뷰 가이드
+        ├── COMMIT.md                   # 커밋 메시지 작성 가이드
+        ├── GIT_WORKFLOW.md             # Git 워크플로우 가이드
+        └── CODE_REVIEW.md              # 코드 리뷰 가이드
 ```
 
 ---
@@ -114,6 +118,37 @@ Issue를 본인에게 Assign하면 `issue-branch.yml` 규칙에 따라 브랜치
 |-------|------------|
 | `enhancement`, `setup`, `bug`, `refactor` | `feature/dev-<이슈번호>` |
 | `hotfix` | `hotfix/main-<이슈번호>` |
+
+### Claude Code 자동화
+
+| 워크플로우 | 트리거 | 동작 |
+|---|---|---|
+| `claude.yml` | 이슈/PR 댓글에 `@claude` 멘션, 이슈 담당자를 `claude`로 지정 | 질문 답변, 코드 수정 후 PR 생성 |
+| `claude-pr-review.yml` | PR 생성 시 자동 실행 (Draft 제외) | 코드 리뷰 후 인라인 댓글 및 요약 작성 |
+
+---
+
+## Claude Code 설정
+
+Claude 워크플로우를 사용하려면 `CLAUDE_CODE_OAUTH_TOKEN` 시크릿을 등록해야 합니다.
+
+### 1. OAuth Token 발급 및 GitHub Secrets 등록
+
+Claude Code CLI에서 아래 명령어를 실행하면 토큰 발급부터 GitHub Secrets 등록까지 자동으로 진행됩니다.
+
+```bash
+claude setup-token
+```
+
+### 2. 사용 방법
+
+**`@claude` 멘션 (`claude.yml`)**
+- 이슈 또는 PR 댓글에 `@claude <요청 내용>` 작성
+- 이슈 담당자를 `claude`로 지정하면 자동으로 작업 시작
+
+**PR 자동 리뷰 (`claude-pr-review.yml`)**
+- PR을 생성하면 자동으로 코드 리뷰 시작
+- Draft PR은 제외되며, Ready for review 전환 시 실행
 
 ---
 
